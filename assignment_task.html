@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Data Table Management</title>
+</head>
+<body>
+
+    <h2>Data Table</h2>
+    
+    <!-- Controls Section -->
+    <div>
+        <button onclick="addNewRow()">Add Row (Sample)</button>
+        <button onclick="filterAndSortUSA()">Filter USA & Sort Age (Desc)</button>
+        <button onclick="resetTable()">Reset Table</button>
+    </div>
+
+    <br>
+
+    <!-- Metrics Section -->
+    <div id="metricsDisplay">Total Rows: 0 | Average Age: 0</div>
+
+    <br>
+
+    <!-- Table Section -->
+    <table id="dataTable" border="1">
+        <thead>
+            <tr>
+                <th>id</th>
+                <th>name</th>
+                <th>age</th>
+                <th>city</th>
+                <th>country</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- Data will be injected here by JavaScript -->
+        </tbody>
+    </table>
+
+    <script>
+        // 1. Initial Sample Data (10 Rows)
+        const initialData = [
+            { id: 1, name: "Alice", age: 25, city: "New York", country: "USA" },
+            { id: 2, name: "Bob", age: 34, city: "London", country: "UK" },
+            { id: 3, name: "Charlie", age: 45, city: "Paris", country: "France" },
+            { id: 4, name: "David", age: 22, city: "Austin", country: "USA" },
+            { id: 5, name: "Eva", age: 29, city: "Berlin", country: "Germany" },
+            { id: 6, name: "Frank", age: 31, city: "Tokyo", country: "Japan" },
+            { id: 7, name: "Grace", age: 40, city: "Chicago", country: "USA" },
+            { id: 8, name: "Hannah", age: 28, city: "Sydney", country: "Australia" },
+            { id: 9, name: "Ivan", age: 37, city: "Rome", country: "Italy" },
+            { id: 10, name: "Jack", age: 50, city: "Los Angeles", country: "USA" }
+        ];
+
+        // Active state of the data
+        let currentData = [...initialData];
+
+        // Render data array into the HTML table
+        function renderTable(dataArray) {
+            const tbody = document.getElementById("tableBody");
+            tbody.innerHTML = ""; // Clear existing rows
+
+            dataArray.forEach(row => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${row.id}</td>
+                    <td>${row.name}</td>
+                    <td>${row.age}</td>
+                    <td>${row.city}</td>
+                    <td>${row.country}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Always update metrics whenever table changes
+            calculateMetrics(dataArray);
+        }
+
+        // 2. Function to add a new row
+        function addNewRow() {
+            const nextId = currentData.length > 0 ? Math.max(...currentData.map(r => r.id)) + 1 : 1;
+            const newRow = { id: nextId, name: "Katie", age: 33, city: "Miami", country: "USA" };
+            currentData.push(newRow);
+            renderTable(currentData);
+        }
+
+        // 3. Function to calculate metrics
+        function calculateMetrics(dataArray) {
+            const totalRows = dataArray.length;
+            let averageAge = 0;
+
+            if (totalRows > 0) {
+                const totalAge = dataArray.reduce((sum, row) => sum + row.age, 0);
+                averageAge = (totalAge / totalRows).toFixed(1);
+            }
+
+            document.getElementById("metricsDisplay").innerText = 
+                `Total Rows: ${totalRows} | Average Age: ${averageAge}`;
+        }
+
+        // 4. Function to filter by 'USA' and sort by 'age' descending
+        function filterAndSortUSA() {
+            const filtered = currentData.filter(row => row.country === "USA");
+            const sorted = filtered.sort((a, b) => b.age - a.age);
+            renderTable(sorted);
+        }
+
+        // Reset helper function
+        function resetTable() {
+            currentData = [...initialData];
+            renderTable(currentData);
+        }
+
+        // Initialize table view on load
+        renderTable(currentData);
+    </script>
+</body>
+</html>
